@@ -303,7 +303,8 @@ function resultsTab(){
       <div class="grow"><div class="pn">${esc(w)} gagne${o.win.length>1?'nt':''}</div>
       <div class="vs">${s.date} · ${s.players.map(id=>esc(pOf(id).name)).join(', ')}</div></div>
       <div class="ps" style="font-size:24px">${o.best}</div></div>`;}).join('')
-  || ''}`;
+  || ''}
+  <button class="btn alt" style="margin-top:28px;color:#ff6b6b" data-a="wipe">Vider l'historique et les joueurs</button>`;
 }
 
 /* ---------- feuilles ---------- */
@@ -508,6 +509,11 @@ document.addEventListener('click',e=>{
       DB.players=DB.players.filter(p=>p.id!==R.id); sheet=null; save(); render(); break;
     }
     case 'detail': sheet={type:'detail',id:+v}; render(); break;
+    case 'wipe':
+      if(confirm('Effacer toutes les parties et tous les joueurs ? Action irréversible.')){
+        DB={players:[],sessions:[],activeId:null,seq:1}; sheet=null; save(); tab='results'; render();
+      }
+      break;
     case 'close': sheet=null; render(); break;
   }
 });

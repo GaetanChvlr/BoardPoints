@@ -278,7 +278,7 @@ function playersTab(){
       <td>${ss.length}</td><td>${wins}</td><td>${rate}</td></tr>`;
   }).join('');
   return `
-  <div class="sechead"><span class="vt">Joueurs</span><button class="btn sm alt" data-a="newplayer">+ Ajouter</button></div>
+  <div class="sechead"><span class="vt">Joueurs</span><div class="row"><button class="btn sm alt" data-a="newplayer">+ Ajouter</button><button class="btn sm alt" style="color:#ff6b6b" data-a="wipe">Supprimer la base</button></div></div>
   ${DB.players.length?`<div class="wrap"><table>
     <tr><th>Joueur</th><th>Parties</th><th>Victoires</th><th>Taux</th></tr>${rows}</table></div>
     <div class="eyebrow" style="margin-top:10px">Touche un joueur pour le modifier. Parties et victoires comptent les parties terminées.</div>`

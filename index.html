@@ -169,7 +169,6 @@ function flipScore(d){
 function heads(n){return n===55?7:n%11===0?5:n%10===0?3:n%5===0?2:1;}
 function scoreOf(s,d){
   if(s.game==='flip7') return flipScore(d).score;
-  if(s.game==='six') return d.cards.reduce((a,c)=>a+heads(c),0);
   return parseFloat(d.pts)||0;
 }
 
@@ -331,7 +330,7 @@ function sheetHTML(fresh){
   else if(S.type==='round'){
     const s=DB.sessions.find(x=>x.id===S.sid), G=GAMES[s.game];
     title=`Tour ${s.rounds.length+1}`;
-    body=(s.game==='flip7'?flipBody(s):s.game==='six'?sixBody(s):libreBody(s))
+    body=(s.game==='flip7'?flipBody(s):libreBody(s))
       +`<button class="btn" style="background:${G.color}" data-a="validate">Valider le tour</button>`;
   }
   else if(S.type==='player'){
@@ -430,7 +429,7 @@ function libreBody(s){
   return s.players.map((id,i)=>{const p=pOf(id);return `
     <div class="pcard row" style="border-left-color:${p.color}">
       <span class="pn grow" style="color:${p.color}">${esc(p.name)}</span>
-      <input type="number" inputmode="numeric" data-pts="${i}" value="${esc(R.d[i].pts)}" style="width:120px;text-align:right;font-size:20px;font-weight:800">
+      <input type="number" inputmode="numeric" data-pts="${i}" placeholder="${s.game==='six'?'têtes':'points'}" value="${esc(R.d[i].pts)}" style="width:120px;text-align:right;font-size:20px;font-weight:800">
     </div>`;}).join('');
 }
 

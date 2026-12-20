@@ -333,6 +333,11 @@ function sheetHTML(){
     <button class="btn" data-a="saveplayer">Enregistrer</button>
     ${S.id?`<button class="btn alt" data-a="delplayer" ${used?'disabled':''}>Supprimer${used?' (utilisé dans une partie)':''}</button>`:''}`;
   }
+  else if(S.type==='ranking'){
+    const s=DB.sessions.find(x=>x.id===S.id);
+    title='Classement final · '+GAMES[s.game].name;
+    body=rankingBody(s)+`<button class="btn" data-a="close">Fermer</button>`;
+  }
   else if(S.type==='detail'){
     const s=DB.sessions.find(x=>x.id===S.id), o=outcome(s);
     title=GAMES[s.game].name;
@@ -342,6 +347,23 @@ function sheetHTML(){
   return `<div class="backdrop" data-a="close"></div>
     <div class="panel"><div class="ph"><button class="x" data-a="close">✕</button><div class="pt grow">${title}</div></div>
     <div class="pb">${body}</div></div>`;
+}
+
+function rankingBody(s){
+  const o=outcome(s), G=GAMES[s.game];
+  const order=seats(s).sort((a,b)=>G.low?o.t[a]-o.t[b]:o.t[b]-o.t[a]);
+  const medal=['🥇','🥈','🥉'];
+  let pos=0, prev=null;
+  return order.map((i,k)=>{
+    if(o.t[i]!==prev){pos=k+1; prev=o.t[i];}
+    const p=pOf(s.players[i]);
+    return `<div class="prow" style="cursor:default">
+      <span class="rk" style="width:28px;font-size:18px">${pos<=3?medal[pos-1]:pos}</span>
+      <span class="av" style="background:${p.color}">${ini(p.name)}</span>
+      <div class="grow"><div class="pn">${esc(p.name)}</div><div class="vs">${o.win.includes(i)?'Vainqueur':'Position '+pos}</div></div>
+      <div class="ps" style="color:${p.color}">${o.t[i]}</div>
+    </div>`;
+  }).join('');
 }
 
 function resultHTML(d,r){
@@ -362,7 +384,6 @@ function flipBody(s){
     return `<div class="kw"><button class="key" style="${st}" data-a="num" data-v="${n}">${n}</button>${c?`<button class="kx" data-a="rmnum" data-v="${n}">×</button>`:''}</div>`;
   }).join('')}</div>
   <div class="eyebrow" style="margin-top:8px">Appui sur un numéro déjà sélectionné : doublon</div>
-  <div class="row" style="margin-top:10px"><button class="btn alt" data-a="unum" ${cur.nums.length?'':'disabled'}>⌫ Dernière carte</button></div>
   <div class="sec">Bonus</div>
   <div class="keys" style="grid-template-columns:repeat(3,1fr)">
     ${[2,4,6,8,10].map(m=>{const on=cur.mods.includes(m);return `<button class="key" data-a="mod" data-v="${m}" style="${on?`background:${col};color:#0f0f0f`:''}">+${m}</button>`;}).join('')}
@@ -449,11 +470,11 @@ document.addEventListener('click',e=>{
     case 'validate': {
       const s=DB.sessions.find(x=>x.id===R.sid);
       s.rounds.push(s.players.map((_,i)=>scoreOf(s,R.d[i])));
-      finishIfDone(s); sheet=null; tab='game'; save(); render(); break;
+      finishIfDone(s); sheet=s.finished?{type:'ranking',id:s.id}:null; tab='game'; save(); render(); break;
     }
     case 'undo': active().rounds.pop(); save(); render(); break;
     case 'finish':
-      if(confirm('Terminer cette partie ?')){endSession(active()); save(); tab='results'; render();}
+      if(confirm('Terminer cette partie ?')){const s=active(); endSession(s); save(); sheet={type:'ranking',id:s.id}; tab='game'; render();}
       break;
     case 'sel': R.i=+v; render(); break;
     case 'num': R.d[R.i].nums.push(+v); render(); break;

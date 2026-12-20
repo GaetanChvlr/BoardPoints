@@ -6,85 +6,153 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Points">
-<meta name="theme-color" content="#0b0b10">
+<meta name="theme-color" content="#0f0f0f">
 <title>Points</title>
 <style>
-:root{--bg:#0b0b10;--panel:#17171f;--line:#2a2a36;--txt:#f5f5f7;--mut:#8b8ba0}
+:root{--bg:#0f0f0f;--s1:#181818;--s2:#272727;--s3:#3a3a3a;--t1:#f1f1f1;--t2:#aaaaaa;--red:#ff0033}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;min-height:100%;background:var(--bg);color:var(--txt);font-family:"Avenir Next","Helvetica Neue",system-ui,sans-serif}
-#app{max-width:600px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 18px) 16px calc(env(safe-area-inset-bottom) + 40px)}
-button,input{font:inherit}
-button{-webkit-appearance:none;border:0;cursor:pointer}
-.top{display:flex;align-items:center;gap:10px;margin-bottom:18px}
-.top h1{font-size:30px;font-weight:900;letter-spacing:-.5px;margin:0;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.back{background:var(--panel);color:var(--txt);border-radius:12px;padding:10px 14px;font-size:18px;font-weight:800}
-.eyebrow{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
-.sec{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin:22px 0 10px}
-.tile{display:block;width:100%;text-align:left;border-radius:24px;padding:22px;margin-bottom:12px;color:#0b0b10;position:relative;overflow:hidden;transition:transform .15s}
-.tile:active{transform:scale(.97)}
-.tile .big{font-size:42px;font-weight:900;letter-spacing:-1px;line-height:1.05}
-.tile .desc{font-size:15px;font-weight:700;margin-top:8px;opacity:.75}
-.tile .num{position:absolute;right:14px;top:-18px;font-size:150px;font-weight:900;opacity:.14;line-height:1}
-.btn{display:block;width:100%;border-radius:16px;padding:16px;font-size:17px;font-weight:900;margin-top:12px;color:#0b0b10;text-align:center}
-.btn.alt{background:var(--panel);color:var(--txt);border:1px solid var(--line)}
-.btn:disabled{opacity:.3}
-.row{display:flex;gap:10px;align-items:center}
+html,body{margin:0;background:var(--bg);color:var(--t1);font-family:Roboto,"Helvetica Neue",system-ui,sans-serif;min-height:100%}
+button,input{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer;padding:0}
+input{background:var(--s2);border:1px solid transparent;border-radius:10px;padding:12px;font-size:16px;width:100%;outline:none}
+input:focus{border-color:#ffffff40}
+
+/* barre du haut */
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;height:56px;padding:0 16px;padding-top:env(safe-area-inset-top);background:var(--bg)}
+.logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:20px;letter-spacing:-.3px}
+.logo i{display:flex;width:30px;height:22px;border-radius:7px;overflow:hidden}
+.logo i span{flex:1}
+
+/* contenu */
+#main{padding:6px 14px calc(96px + env(safe-area-inset-bottom))}
+
+/* navigation basse */
+#nav{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;background:var(--bg);border-top:1px solid var(--s2);padding-bottom:env(safe-area-inset-bottom)}
+.ni{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--t2);font-size:11px;padding:8px 0 10px}
+.ni span{font-size:21px;line-height:1}
+.ni.on{color:var(--t1);font-weight:700}
+.dotlive{position:absolute;top:7px;left:calc(50% + 8px);width:7px;height:7px;border-radius:50%;background:var(--red)}
+
+/* pastilles de filtre */
+.chips{display:flex;gap:10px;overflow-x:auto;padding:4px 0 14px;scrollbar-width:none}
+.pill{flex:none;background:var(--s2);border-radius:8px;padding:8px 12px;font-size:14px;font-weight:500;white-space:nowrap}
+.pill.on{background:var(--t1);color:var(--bg);font-weight:700}
+
+/* cartes type vidéo */
+.vid{margin-bottom:24px;cursor:pointer}
+.thumb{aspect-ratio:16/9;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:76px;font-weight:900;color:#0f0f0f;text-align:center;padding:12px}
+.vmeta{display:flex;gap:12px;margin-top:12px;align-items:flex-start}
+.vt{font-size:16px;font-weight:600;line-height:1.3}
+.vs{font-size:13px;color:var(--t2);margin-top:3px}
+.av{width:36px;height:36px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-weight:800;color:#0f0f0f;font-size:16px}
+
+/* lignes */
+.prow{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--s2);cursor:pointer}
+.rk{width:16px;font-size:13px;color:var(--t2);font-weight:600;text-align:center}
+.pn{font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ps{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;min-width:64px;text-align:right;line-height:1}
+.meter{height:4px;background:var(--s2);border-radius:2px;overflow:hidden;margin-top:8px}
+.meter i{display:block;height:100%;transition:width .4s}
+
+/* boutons */
+.btn{display:block;width:100%;padding:14px;border-radius:12px;font-weight:700;font-size:16px;margin-top:10px;text-align:center;color:#0f0f0f;background:var(--t1)}
+.btn.alt{background:var(--s2);color:var(--t1)}
+.btn.sm{display:inline-block;width:auto;padding:9px 16px;font-size:14px;margin:0;border-radius:18px}
+.btn:disabled{opacity:.35}
+.row{display:flex;align-items:center;gap:10px}
+.row .btn{margin-top:0;flex:1}
 .grow{flex:1;min-width:0}
-input[type=text],input[type=number]{width:100%;background:var(--panel);border:1px solid var(--line);color:var(--txt);border-radius:14px;padding:14px;font-size:17px;outline:none}
-input:focus{border-color:#ffffff55}
-.dot{width:16px;height:16px;border-radius:6px;flex:none}
-.pcard{background:var(--panel);border-radius:20px;padding:16px;margin-bottom:12px;border-left:6px solid}
-.pname{font-size:19px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pscore{font-size:46px;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:-1px;line-height:1}
-.pos{font-size:14px;font-weight:900;color:var(--mut);width:22px}
-.meter{height:6px;border-radius:3px;background:#24242e;margin-top:12px;overflow:hidden}
-.meter i{display:block;height:100%;transition:width .5s cubic-bezier(.2,.8,.2,1)}
-.banner{border-radius:20px;padding:18px;margin-bottom:16px;font-size:18px;font-weight:900;text-align:center;color:#0b0b10}
-.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:10px;scrollbar-width:none}
-.tab{flex:none;border-radius:999px;padding:10px 16px;background:var(--panel);color:var(--txt);font-weight:800;font-size:15px;border:2px solid transparent;white-space:nowrap}
-.tab.on{color:#0b0b10}
-.chips{display:flex;flex-wrap:wrap;gap:6px;min-height:40px;margin-top:10px;align-items:center}
-.chip{background:#fff;color:#0b0b10;border-radius:10px;padding:8px 10px;font-weight:900;font-size:16px;font-variant-numeric:tabular-nums}
-.chip.bad{background:#ff4d4d;color:#fff}
-.chip small{font-size:11px;font-weight:800;opacity:.6}
-.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
-.key{background:var(--panel);color:var(--txt);border-radius:14px;padding:16px 0;font-size:20px;font-weight:900;border:1px solid var(--line)}
-.key:active{filter:brightness(1.5)}
-.key.on{color:#0b0b10}
-.kw{position:relative}
-.kx{position:absolute;top:-7px;right:-7px;width:24px;height:24px;border-radius:50%;background:#ff3b30;color:#fff;border:2px solid var(--bg);font-size:15px;font-weight:900;line-height:20px;padding:0;text-align:center}
-.result{border-radius:18px;padding:16px;background:var(--panel);text-align:center;font-size:17px;font-weight:700;margin:16px 0;min-height:60px;display:flex;align-items:center;justify-content:center}
-.bad{color:#ff6b6b}
-.wrap{overflow-x:auto;margin-top:8px}
+.sp{flex:1}
+
+.sec{font-size:15px;font-weight:700;margin:22px 0 10px}
+.sechead{display:flex;align-items:center;justify-content:space-between;margin:6px 0 12px}
+.eyebrow{font-size:13px;color:var(--t2)}
+.banner{background:var(--s2);border-radius:12px;padding:14px;font-weight:700;margin:6px 0 12px;text-align:center}
+.gh{display:flex;gap:12px;align-items:center;margin-bottom:14px}
+.gh .vt{font-size:20px}
+.empty{text-align:center;padding:60px 12px}
+.empty .big{font-size:18px;font-weight:700;margin-bottom:14px}
+
+/* tableaux */
+.wrap{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
-td,th{padding:9px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;font-weight:800}
-td:first-child,th:first-child{text-align:left;color:var(--mut)}
+td,th{padding:10px 6px;border-bottom:1px solid var(--s2);text-align:right;white-space:nowrap}
+td:first-child,th:first-child{text-align:left}
+th{color:var(--t2);font-weight:500;font-size:13px}
+tr.lnk{cursor:pointer}
+
+/* feuille modale */
+#sheet:empty{display:none}
+#sheet{position:fixed;inset:0;z-index:20}
+.backdrop{position:absolute;inset:0;background:rgba(0,0,0,.65);animation:fade .2s ease}
+.panel{position:absolute;left:0;right:0;bottom:0;max-height:92vh;background:var(--s1);border-radius:16px 16px 0 0;display:flex;flex-direction:column;animation:up .25s cubic-bezier(.2,.8,.2,1)}
+.ph{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--s2)}
+.pt{font-size:17px;font-weight:700}
+.x{font-size:18px;padding:4px 8px;color:var(--t2)}
+.pb{overflow-y:auto;padding:14px 16px calc(22px + env(safe-area-inset-bottom))}
+@keyframes up{from{transform:translateY(100%)}to{transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+
+/* saisie des cartes (Flip 7) */
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
+.tab{flex:none;border-radius:18px;padding:9px 14px;background:var(--s2);font-weight:600;font-size:14px;white-space:nowrap;border:1px solid transparent}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:10px}
+.kw{position:relative}
+.key{width:100%;background:var(--s2);border-radius:12px;padding:15px 0;font-size:18px;font-weight:800}
+.key:active{filter:brightness(1.4)}
+.kx{position:absolute;top:-7px;right:-7px;width:24px;height:24px;border-radius:50%;background:#ff3b30;color:#fff;border:2px solid var(--s1);font-size:15px;font-weight:900;line-height:20px;padding:0;text-align:center}
+.result{border-radius:12px;padding:14px;background:var(--s2);text-align:center;font-size:16px;font-weight:600;margin:14px 0;min-height:56px;display:flex;align-items:center;justify-content:center}
+.bad{color:#ff6b6b}
+
+/* carte joueur dans la saisie */
+.pcard{background:var(--s2);border-radius:14px;padding:14px;margin-bottom:10px;border-left:4px solid}
+.chips2{display:flex;flex-wrap:wrap;gap:6px;min-height:36px;margin-top:10px;align-items:center}
+.chip{background:#fff;color:#0f0f0f;border-radius:8px;padding:6px 9px;font-weight:800;font-size:15px;font-variant-numeric:tabular-nums}
+.chip small{font-size:10px;font-weight:700;opacity:.6}
+.chk{width:26px;height:26px;border-radius:50%;border:2px solid var(--s3);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex:none}
+.chk.on{background:var(--t1);color:var(--bg);border-color:var(--t1)}
 </style>
 </head>
 <body>
-<div id="app"></div>
+<header class="top"><div class="logo"><i><span style="background:#ff4d6d"></span><span style="background:#ffb703"></span><span style="background:#06d6a0"></span></i>Points</div></header>
+<main id="main"></main>
+<nav id="nav"></nav>
+<div id="sheet"></div>
 <script>
 const COLORS=['#ff4d6d','#ffb703','#06d6a0','#4cc9f0','#b388ff','#ff7b00','#f15bb5','#e9ff70'];
 const GAMES={
-  flip7:{name:'Flip 7',tag:'Piocher sans faire de doublon',rule:'Premier à 200 · le plus haut gagne',color:'#ff4d6d',target:200,low:false,num:'7'},
-  six:{name:'6 qui prend !',tag:'Éviter les têtes de bœuf',rule:'Premier à 66 · le plus bas gagne',color:'#ffb703',target:66,low:true,num:'6'},
-  libre:{name:'Points libres',tag:'Saisie manuelle du score',rule:'Pas de fin automatique',color:'#06d6a0',target:null,low:false,num:'∞'}
+  flip7:{name:'Flip 7',desc:'Cartes numériques, doublons et bonus',rule:'Premier à 200 · le plus haut gagne',target:200,low:false,color:'#ff4d6d',letter:'7'},
+  six:{name:'6 qui prend !',desc:'Têtes de bœuf, carte par carte',rule:'Premier à 66 · le plus bas gagne',target:66,low:true,color:'#ffb703',letter:'6'},
+  libre:{name:'Points libres',desc:'Saisie manuelle du score',rule:'Pas de fin automatique',target:null,low:false,color:'#06d6a0',letter:'∞'}
 };
-const KEY='points-app-v2';
-const $app=document.getElementById('app');
+const KEY='points-app-v3';
+const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ini=n=>esc((n||'?').trim().charAt(0).toUpperCase());
 
-function load(){try{const s=JSON.parse(localStorage.getItem(KEY));return s&&GAMES[s.game]?s:null;}catch(e){return null;}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY));return d&&Array.isArray(d.players)?d:null;}catch(e){return null;}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){}}
 
-let S=load();                       // partie en cours : {game,target,players,rounds}
-let view='home';                    // home | setup | game | round
-let draft={game:'flip7',names:['',''],target:200};
-let round=null;                     // {i, d:[{nums,mods,x2,cards,input,err,pts}]}
+let DB=load()||{players:[],sessions:[],activeId:null,seq:1};
+let tab='home', filter='all', resGame='flip7', sheet=null;
 
-/* ---------- règles et calculs ---------- */
+const uid=()=>DB.seq++;
+const pOf=id=>DB.players.find(p=>p.id===id)||{name:'?',color:'#777'};
+const active=()=>DB.sessions.find(s=>s.id===DB.activeId)||null;
+const seats=s=>s.players.map((_,i)=>i);
 
-// Flip 7 : cartes numériques (doublon = éliminé), bonus, ×2 sur les numéros, +15 si 7 cartes
+/* ---------- calculs ---------- */
+
+function totals(s){return s.players.map((_,i)=>s.rounds.reduce((a,r)=>a+(r[i]||0),0));}
+function outcome(s){
+  const g=GAMES[s.game], t=totals(s);
+  const best=g.low?Math.min(...t):Math.max(...t);
+  return {t,best,win:seats(s).filter(i=>t[i]===best),reached:g.target!=null&&t.some(v=>v>=g.target)};
+}
+function endSession(s){s.finished=true; if(DB.activeId===s.id) DB.activeId=null;}
+function finishIfDone(s){const o=outcome(s); if(o.reached&&o.win.length===1) endSession(s);}
+
+// Flip 7 : doublon = éliminé ; ×2 sur les numéros ; +15 si 7 cartes différentes
 function flipScore(d){
   const counts={};
   d.nums.forEach(n=>counts[n]=(counts[n]||0)+1);
@@ -95,178 +163,260 @@ function flipScore(d){
   const seven=d.nums.length>=7;
   return {bust:false,dup:[],score:base+bonus+(seven?15:0),seven};
 }
-
 // 6 qui prend ! : têtes de bœuf par carte (à vérifier avec la notice du jeu)
 function heads(n){return n===55?7:n%11===0?5:n%10===0?3:n%5===0?2:1;}
-
-function score(d){
-  if(S.game==='flip7') return flipScore(d).score;
-  if(S.game==='six') return d.cards.reduce((a,c)=>a+heads(c),0);
+function scoreOf(s,d){
+  if(s.game==='flip7') return flipScore(d).score;
+  if(s.game==='six') return d.cards.reduce((a,c)=>a+heads(c),0);
   return parseFloat(d.pts)||0;
 }
 
-const idx=()=>S.players.map((_,i)=>i);
-const totals=()=>S.players.map((_,i)=>S.rounds.reduce((a,r)=>a+(r[i]||0),0));
+// Résultats d'un jeu, par joueur (parties terminées uniquement)
+function statsFor(game){
+  const sess=DB.sessions.filter(s=>s.finished&&s.game===game);
+  return DB.players.map(p=>{
+    let played=0,wins=0,best=null,sum=0;
+    sess.forEach(s=>{
+      const i=s.players.indexOf(p.id); if(i<0) return;
+      const o=outcome(s), v=o.t[i];
+      played++; sum+=v; if(o.win.includes(i)) wins++;
+      best=best===null?v:(GAMES[game].low?Math.min(best,v):Math.max(best,v));
+    });
+    return {p,played,wins,best,avg:played?Math.round(sum/played):null};
+  });
+}
 
 /* ---------- vues ---------- */
 
 function render(){
-  if(view==='home') return homeView();
-  if(view==='setup') return setupView();
-  if(!S){view='home';return homeView();}
-  if(view==='round') return roundView();
-  return gameView();
+  $('#main').innerHTML = tab==='home'?homeTab() : tab==='game'?gameTab() : tab==='players'?playersTab() : resultsTab();
+  $('#nav').innerHTML = navHTML();
+  $('#sheet').innerHTML = sheet ? sheetHTML() : '';
 }
 
-function homeView(){
-  $app.innerHTML=`
-  <div class="top"><h1>Points</h1></div>
-  <div class="eyebrow" style="margin-bottom:14px">Choisis un jeu</div>
-  ${Object.entries(GAMES).map(([id,g])=>`
-    <button class="tile" style="background:${g.color}" data-a="open" data-v="${id}">
-      <span class="num">${g.num}</span>
-      <div class="big">${g.name}</div>
-      <div class="desc">${g.tag}</div>
-    </button>`).join('')}
-  ${S?`<button class="btn alt" data-a="resume">Reprendre : ${esc(GAMES[S.game].name)}</button>`:''}`;
+function navHTML(){
+  const items=[['home','🏠','Accueil'],['game','🎲','Partie'],['players','👥','Joueurs'],['results','📊','Résultats']];
+  return items.map(([k,ic,l])=>`
+    <button class="ni ${tab===k?'on':''}" data-a="tab" data-v="${k}">
+      <span>${ic}</span>${l}${k==='game'&&active()?'<i class="dotlive"></i>':''}
+    </button>`).join('');
 }
 
-function setupView(){
-  const G=GAMES[draft.game];
-  $app.innerHTML=`
-  <div class="top"><button class="back" data-a="home">←</button><h1>${G.name}</h1></div>
-  <div class="eyebrow">${G.rule}</div>
-  ${G.target?`<div class="sec">Objectif</div><input type="number" inputmode="numeric" id="target" value="${draft.target}">`:''}
-  <div class="sec">Joueurs</div>
-  ${draft.names.map((n,i)=>`
-    <div class="row" style="margin-bottom:10px">
-      <span class="dot" style="background:${COLORS[i]}"></span>
-      <input type="text" class="grow" data-name="${i}" value="${esc(n)}" placeholder="Joueur ${i+1}" maxlength="14">
-      ${draft.names.length>2?`<button class="back" data-a="del" data-v="${i}">✕</button>`:''}
-    </div>`).join('')}
-  <button class="btn alt" data-a="add" ${draft.names.length>=8?'disabled':''}>+ Ajouter un joueur</button>
-  <button class="btn" style="background:${G.color}" data-a="start">Lancer la partie</button>`;
+function homeTab(){
+  const a=active();
+  const ft=[['all','Tous'],...Object.entries(GAMES).map(([k,g])=>[k,g.name])];
+  return `
+  <div class="chips">${ft.map(([k,l])=>`<button class="pill ${filter===k?'on':''}" data-a="filter" data-v="${k}">${l}</button>`).join('')}</div>
+  ${a?`
+  <article class="vid" data-a="tab" data-v="game">
+    <div class="thumb" style="background:var(--s2);font-size:22px;color:var(--t1)">EN COURS<br>${esc(GAMES[a.game].name)}</div>
+    <div class="vmeta"><span class="av" style="background:${GAMES[a.game].color}">${GAMES[a.game].letter}</span>
+      <div><div class="vt">Reprendre la partie</div><div class="vs">Tour ${a.rounds.length+1} · ${a.players.length} joueurs</div></div></div>
+  </article>`:''}
+  ${Object.entries(GAMES).filter(([k])=>filter==='all'||filter===k).map(([k,g])=>`
+  <article class="vid" data-a="newgame" data-v="${k}">
+    <div class="thumb" style="background:${g.color}">${g.letter}</div>
+    <div class="vmeta"><span class="av" style="background:${g.color}">${g.letter}</span>
+      <div><div class="vt">${g.name}</div><div class="vs">${g.desc}</div><div class="vs">${g.rule}</div></div></div>
+  </article>`).join('')}`;
 }
 
-function historyHTML(){
-  return `<div class="sec">Historique</div><div class="wrap"><table>
-    <tr><th>Tour</th>${S.players.map((p,i)=>`<th style="color:${COLORS[i]}">${esc(p.name)}</th>`).join('')}</tr>
-    ${S.rounds.map((r,k)=>`<tr><td>${k+1}</td>${r.map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')}
+function tableHTML(s){
+  const o=outcome(s);
+  return `<div class="wrap"><table>
+    <tr><th>Tour</th>${s.players.map(id=>`<th style="color:${pOf(id).color}">${esc(pOf(id).name)}</th>`).join('')}</tr>
+    ${s.rounds.map((r,k)=>`<tr><td>${k+1}</td>${r.map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')}
+    <tr><td><b>Total</b></td>${o.t.map(v=>`<td><b>${v}</b></td>`).join('')}</tr>
   </table></div>`;
 }
 
-function gameView(){
-  const G=GAMES[S.game], t=totals(), n=S.players.length;
-  const best=G.low?Math.min(...t):Math.max(...t);
-  const winners=idx().filter(i=>t[i]===best);
-  const reached=G.target!=null && t.some(x=>x>=G.target);
-  const over=reached && S.rounds.length>0 && winners.length===1;
-  const order=idx().sort((a,b)=>G.low?t[a]-t[b]:t[b]-t[a]);
+function gameTab(){
+  const s=active();
+  if(!s) return `<div class="empty"><div class="big">Aucune partie en cours</div>
+    <button class="btn sm" data-a="tab" data-v="home">Choisir un jeu</button></div>`;
+  const G=GAMES[s.game], o=outcome(s), t=o.t;
+  const order=seats(s).sort((a,b)=>G.low?t[a]-t[b]:t[b]-t[a]);
   const maxT=Math.max(1,...t.map(Math.abs));
-  const banner=over
-    ? `<div class="banner" style="background:${G.color}">${esc(S.players[winners[0]].name)} gagne avec ${best} points</div>`
-    : (reached && S.rounds.length ? `<div class="banner" style="background:${G.color}">Égalité : un tour de plus</div>` : '');
-
-  $app.innerHTML=`
-  <div class="top"><button class="back" data-a="home">←</button><h1>${G.name}</h1></div>
-  <div class="eyebrow" style="margin-bottom:16px">${G.rule} · tour ${S.rounds.length+1}</div>
+  const unique=o.reached&&o.win.length===1;
+  const banner=o.reached&&!unique?`<div class="banner">Égalité en tête : un tour de plus</div>`:'';
+  return `
+  <div class="gh"><span class="av" style="width:44px;height:44px;font-size:20px;background:${G.color}">${G.letter}</span>
+    <div><div class="vt">${G.name}</div><div class="vs">${G.rule} · tour ${s.rounds.length+1}</div></div></div>
   ${banner}
   ${order.map((i,k)=>{
-    const p=S.players[i];
+    const p=pOf(s.players[i]);
     const pct=G.target?Math.min(100,Math.max(0,t[i]/G.target*100)):Math.max(0,t[i]/maxT*100);
-    return `<div class="pcard" style="border-left-color:${p.color}">
-      <div class="row">
-        <span class="pos">${k+1}</span>
-        <span class="pname grow" style="color:${p.color}">${esc(p.name)}</span>
-      </div>
-      <div class="pscore" style="margin-top:8px;color:${p.color}">${t[i]}</div>
-      <div class="meter"><i style="width:${pct}%;background:${p.color}"></i></div>
+    return `<div class="prow" style="cursor:default">
+      <span class="rk">${k+1}</span>
+      <span class="av" style="background:${p.color}">${ini(p.name)}</span>
+      <div class="grow"><div class="pn">${esc(p.name)}</div><div class="meter"><i style="width:${pct}%;background:${p.color}"></i></div></div>
+      <div class="ps" style="color:${p.color}">${t[i]}</div>
     </div>`;}).join('')}
-  ${over?'':`<button class="btn" style="background:${G.color}" data-a="newround">+ Nouveau tour</button>`}
-  <button class="btn alt" data-a="undo" ${S.rounds.length?'':'disabled'}>Annuler le dernier tour</button>
-  ${S.rounds.length?historyHTML():''}
-  <button class="btn alt" data-a="end">Terminer la partie</button>`;
+  <button class="btn" style="background:${G.color}" data-a="newround">+ Nouveau tour</button>
+  <div class="row">
+    <button class="btn alt" data-a="undo" ${s.rounds.length?'':'disabled'}>Annuler le tour</button>
+    <button class="btn alt" data-a="finish">Terminer</button>
+  </div>
+  ${s.rounds.length?`<div class="sec">Historique</div>${tableHTML(s)}`:''}`;
+}
+
+function playersTab(){
+  const rows=DB.players.map(p=>{
+    const ss=DB.sessions.filter(s=>s.finished&&s.players.includes(p.id));
+    const wins=ss.filter(s=>outcome(s).win.includes(s.players.indexOf(p.id))).length;
+    const rate=ss.length?Math.round(wins/ss.length*100)+' %':'–';
+    return `<tr class="lnk" data-a="editplayer" data-v="${p.id}">
+      <td><div class="row"><span class="av" style="width:28px;height:28px;font-size:13px;background:${p.color}">${ini(p.name)}</span><span>${esc(p.name)}</span></div></td>
+      <td>${ss.length}</td><td>${wins}</td><td>${rate}</td></tr>`;
+  }).join('');
+  return `
+  <div class="sechead"><span class="vt">Joueurs</span><button class="btn sm alt" data-a="newplayer">+ Ajouter</button></div>
+  ${DB.players.length?`<div class="wrap"><table>
+    <tr><th>Joueur</th><th>Parties</th><th>Victoires</th><th>Taux</th></tr>${rows}</table></div>
+    <div class="eyebrow" style="margin-top:10px">Touche un joueur pour le modifier. Parties et victoires comptent les parties terminées.</div>`
+  : `<div class="empty"><div class="big">Aucun joueur</div><div class="eyebrow">Ajoute-les ici ou au lancement d'une partie.</div></div>`}`;
+}
+
+function resultsTab(){
+  const G=GAMES[resGame];
+  const st=statsFor(resGame);
+  const list=DB.sessions.filter(s=>s.finished&&s.game===resGame).slice().reverse();
+  return `
+  <div class="chips">${Object.entries(GAMES).map(([k,g])=>`<button class="pill ${resGame===k?'on':''}" data-a="resgame" data-v="${k}">${g.name}</button>`).join('')}</div>
+  <div class="sec" style="margin-top:4px">Résultats par joueur</div>
+  ${st.some(x=>x.played)?`<div class="wrap"><table>
+    <tr><th>Joueur</th><th>Parties</th><th>Victoires</th><th>Meilleur</th><th>Moyenne</th></tr>
+    ${st.map(x=>`<tr><td><span style="color:${x.p.color}">${esc(x.p.name)}</span></td><td>${x.played}</td><td>${x.wins}</td><td>${x.best??'–'}</td><td>${x.avg??'–'}</td></tr>`).join('')}
+  </table></div>`:`<div class="eyebrow">Aucune partie terminée pour ${G.name}.</div>`}
+  <div class="sec">Parties terminées</div>
+  ${list.map(s=>{
+    const o=outcome(s), w=o.win.map(i=>pOf(s.players[i]).name).join(' et ');
+    return `<div class="prow" data-a="detail" data-v="${s.id}">
+      <div class="grow"><div class="pn">${esc(w)} gagne${o.win.length>1?'nt':''}</div>
+      <div class="vs">${s.date} · ${s.players.map(id=>esc(pOf(id).name)).join(', ')}</div></div>
+      <div class="ps" style="font-size:24px">${o.best}</div></div>`;}).join('')
+  || ''}`;
+}
+
+/* ---------- feuilles ---------- */
+
+function sheetHTML(){
+  const S=sheet; let title='', body='';
+  if(S.type==='setup'){
+    const G=GAMES[S.game]; title=`Nouvelle partie · ${G.name}`;
+    body=`
+    ${G.target?`<div class="sec" style="margin-top:0">Objectif</div><input type="number" inputmode="numeric" id="tgt" value="${S.target}">`:''}
+    <div class="sec">Joueurs · ${S.sel.length} choisi${S.sel.length>1?'s':''}</div>
+    ${DB.players.map(p=>{const k=S.sel.indexOf(p.id);return `
+      <div class="prow" data-a="pick" data-v="${p.id}">
+        <span class="av" style="background:${p.color}">${ini(p.name)}</span>
+        <span class="pn grow">${esc(p.name)}</span>
+        <span class="chk ${k>=0?'on':''}">${k>=0?k+1:''}</span>
+      </div>`;}).join('')||'<div class="eyebrow">Aucun joueur enregistré</div>'}
+    <div class="row" style="margin-top:14px">
+      <input type="text" data-np value="${esc(S.np)}" placeholder="Nouveau joueur" maxlength="14">
+      <button class="btn alt sm" data-a="quickadd">Ajouter</button>
+    </div>
+    <button class="btn" style="background:${G.color}" data-a="launch" ${S.sel.length<2?'disabled':''}>Lancer la partie</button>`;
+  }
+  else if(S.type==='round'){
+    const s=DB.sessions.find(x=>x.id===S.sid), G=GAMES[s.game];
+    title=`Tour ${s.rounds.length+1}`;
+    body=(s.game==='flip7'?flipBody(s):s.game==='six'?sixBody(s):libreBody(s))
+      +`<button class="btn" style="background:${G.color}" data-a="validate">Valider le tour</button>`;
+  }
+  else if(S.type==='player'){
+    title=S.id?'Modifier le joueur':'Nouveau joueur';
+    const used=S.id&&DB.sessions.some(s=>s.players.includes(S.id));
+    body=`
+    <input type="text" data-pname value="${esc(S.name)}" placeholder="Prénom ou pseudo" maxlength="14">
+    <button class="btn" data-a="saveplayer">Enregistrer</button>
+    ${S.id?`<button class="btn alt" data-a="delplayer" ${used?'disabled':''}>Supprimer${used?' (utilisé dans une partie)':''}</button>`:''}`;
+  }
+  else if(S.type==='detail'){
+    const s=DB.sessions.find(x=>x.id===S.id), o=outcome(s);
+    title=GAMES[s.game].name;
+    body=`<div class="banner">${o.win.map(i=>esc(pOf(s.players[i]).name)).join(' et ')} gagne${o.win.length>1?'nt':''} · ${o.best} pts</div>
+      ${tableHTML(s)}<div class="eyebrow" style="margin-top:12px">${s.date} · ${s.target?'objectif '+s.target:'sans objectif'}</div>`;
+  }
+  return `<div class="backdrop" data-a="close"></div>
+    <div class="panel"><div class="ph"><button class="x" data-a="close">✕</button><div class="pt grow">${title}</div></div>
+    <div class="pb">${body}</div></div>`;
 }
 
 function resultHTML(d,r){
   if(!d.nums.length && !d.mods.length && !d.x2) return '<span class="eyebrow">Saisis les cartes</span>';
   if(r.bust) return `<span class="bad">Doublon ${r.dup.join(', ')} · éliminé, 0 point</span>`;
-  return `<span style="font-size:30px;font-weight:900">${r.score}</span>&nbsp;pts${r.seven?' · FLIP 7 ! +15':''}`;
+  return `<span style="font-size:28px;font-weight:900">${r.score}</span>&nbsp;pts${r.seven?' · FLIP 7 ! +15':''}`;
 }
 
-function flipEditor(){
-  const i=round.i, cur=round.d[i], r=flipScore(cur), col=S.players[i].color;
+function flipBody(s){
+  const R=sheet, i=R.i, cur=R.d[i], r=flipScore(cur), col=pOf(s.players[i]).color;
   return `
-  <div class="tabs">${S.players.map((q,k)=>{
-    const on=k===i;
-    return `<button class="tab ${on?'on':''}" data-a="sel" data-v="${k}" style="${on?`background:${q.color};border-color:${q.color}`:`border-color:${q.color}66`}">${esc(q.name)} · ${flipScore(round.d[k]).score}</button>`;
-  }).join('')}</div>
-  <div class="sec">Cartes numériques · ${cur.nums.length} carte${cur.nums.length>1?'s':''}</div>
+  <div class="tabs">${s.players.map((id,k)=>{const p=pOf(id), on=k===i;
+    return `<button class="tab" data-a="sel" data-v="${k}" style="${on?`background:${p.color};color:#0f0f0f`:''}">${esc(p.name)} · ${flipScore(R.d[k]).score}</button>`;}).join('')}</div>
+  <div class="sec" style="margin-top:14px">Cartes numériques · ${cur.nums.length}</div>
   <div class="keys">${[...Array(13).keys()].map(n=>{
     const c=cur.nums.filter(x=>x===n).length;
-    const st=c===0?'':c===1?`background:${col};color:#0b0b10;border-color:${col}`:'background:#ff3b30;color:#fff;border-color:#ff3b30';
+    const st=c===0?'':c===1?`background:${col};color:#0f0f0f`:'background:#ff3b30;color:#fff';
     return `<div class="kw"><button class="key" style="${st}" data-a="num" data-v="${n}">${n}</button>${c?`<button class="kx" data-a="rmnum" data-v="${n}">×</button>`:''}</div>`;
   }).join('')}</div>
-  <div class="eyebrow" style="margin-top:10px">Appui sur un numéro déjà sélectionné : doublon</div>
-  <div class="row" style="margin-top:10px"><button class="btn alt" style="margin:0" data-a="unum" ${cur.nums.length?'':'disabled'}>⌫ Dernière carte</button></div>
+  <div class="eyebrow" style="margin-top:8px">Appui sur un numéro déjà sélectionné : doublon</div>
+  <div class="row" style="margin-top:10px"><button class="btn alt" data-a="unum" ${cur.nums.length?'':'disabled'}>⌫ Dernière carte</button></div>
   <div class="sec">Bonus</div>
   <div class="keys" style="grid-template-columns:repeat(3,1fr)">
-    ${[2,4,6,8,10].map(m=>{const on=cur.mods.includes(m);return `<button class="key ${on?'on':''}" data-a="mod" data-v="${m}" style="${on?`background:${col}`:''}">+${m}</button>`;}).join('')}
-    <button class="key ${cur.x2?'on':''}" data-a="x2" style="${cur.x2?'background:#fff':''}">×2</button>
+    ${[2,4,6,8,10].map(m=>{const on=cur.mods.includes(m);return `<button class="key" data-a="mod" data-v="${m}" style="${on?`background:${col};color:#0f0f0f`:''}">+${m}</button>`;}).join('')}
+    <button class="key" data-a="x2" style="${cur.x2?'background:#fff;color:#0f0f0f':''}">×2</button>
   </div>
   <div class="result">${resultHTML(cur,r)}</div>
-  <div class="row">
-    <button class="btn alt" style="margin:0" data-a="prev" ${i===0?'disabled':''}>←</button>
-    <button class="btn alt" style="margin:0" data-a="next" ${i===S.players.length-1?'disabled':''}>→</button>
+  <div class="row" style="margin-bottom:6px">
+    <button class="btn alt" data-a="prev" ${i===0?'disabled':''}>←</button>
+    <button class="btn alt" data-a="next" ${i===s.players.length-1?'disabled':''}>→</button>
   </div>`;
 }
 
-function sixEditor(){
-  return S.players.map((p,i)=>{
-    const d=round.d[i];
-    const h=d.cards.reduce((a,c)=>a+heads(c),0);
+function sixBody(s){
+  const R=sheet;
+  return s.players.map((id,i)=>{
+    const p=pOf(id), d=R.d[i], h=d.cards.reduce((a,c)=>a+heads(c),0);
     return `<div class="pcard" style="border-left-color:${p.color}">
-      <div class="row">
-        <span class="pname grow" style="color:${p.color}">${esc(p.name)}</span>
-        <span class="pscore" style="font-size:34px">${h}</span>
-        <span class="eyebrow">tête${h>1?'s':''}</span>
-      </div>
-      <div class="chips">${d.cards.length
+      <div class="row"><span class="pn grow" style="color:${p.color}">${esc(p.name)}</span>
+        <span class="ps" style="font-size:30px">${h}</span><span class="eyebrow">tête${h>1?'s':''}</span></div>
+      <div class="chips2">${d.cards.length
         ? d.cards.slice().sort((a,b)=>a-b).map(c=>`<button class="chip" data-a="rmcard" data-v="${i}:${c}">${c}<small> ${heads(c)}</small></button>`).join('')
         : '<span class="eyebrow">Aucune carte</span>'}</div>
       <div class="row" style="margin-top:12px">
-        <input type="number" inputmode="numeric" class="grow" data-card="${i}" value="${esc(d.input)}" placeholder="Carte de 1 à 104">
-        <button class="btn alt" style="width:auto;margin:0;padding:14px 18px" data-a="addcard" data-v="${i}">Ajouter</button>
+        <input type="number" inputmode="numeric" data-card="${i}" value="${esc(d.input)}" placeholder="Carte de 1 à 104">
+        <button class="btn alt sm" data-a="addcard" data-v="${i}">Ajouter</button>
       </div>
       ${d.err?`<div class="bad" style="font-size:14px;margin-top:8px">${esc(d.err)}</div>`:''}
     </div>`;
   }).join('');
 }
 
-function libreEditor(){
-  return S.players.map((p,i)=>`
-    <div class="pcard row" style="border-left-color:${p.color};align-items:center">
-      <span class="pname grow" style="color:${p.color}">${esc(p.name)}</span>
-      <input type="number" inputmode="numeric" data-pts="${i}" value="${esc(round.d[i].pts)}" style="width:130px;text-align:right;font-size:22px;font-weight:900">
-    </div>`).join('');
+function libreBody(s){
+  const R=sheet;
+  return s.players.map((id,i)=>{const p=pOf(id);return `
+    <div class="pcard row" style="border-left-color:${p.color}">
+      <span class="pn grow" style="color:${p.color}">${esc(p.name)}</span>
+      <input type="number" inputmode="numeric" data-pts="${i}" value="${esc(R.d[i].pts)}" style="width:120px;text-align:right;font-size:20px;font-weight:800">
+    </div>`;}).join('');
 }
 
-function roundView(){
-  const G=GAMES[S.game];
-  const body=S.game==='flip7'?flipEditor():S.game==='six'?sixEditor():libreEditor();
-  $app.innerHTML=`
-  <div class="top"><button class="back" data-a="cancel">✕</button><h1>Tour ${S.rounds.length+1}</h1></div>
-  ${body}
-  <button class="btn" style="background:${G.color}" data-a="validate">Valider le tour</button>`;
-}
+function setupRows(){return '';}
 
 function addCard(i){
-  const d=round.d[i], n=parseInt(d.input,10);
+  const d=sheet.d[i], n=parseInt(d.input,10);
   d.err='';
-  if(!(n>=1 && n<=104)){d.err='Carte entre 1 et 104';return;}
-  if(round.d.some(x=>x.cards.includes(n))){d.err='Carte déjà prise dans ce tour';return;}
-  d.cards.push(n);
-  d.input='';
+  if(!(n>=1&&n<=104)){d.err='Carte entre 1 et 104';return;}
+  if(sheet.d.some(x=>x.cards.includes(n))){d.err='Carte déjà prise dans ce tour';return;}
+  d.cards.push(n); d.input='';
+}
+
+function quickAdd(){
+  const name=sheet.np.trim(); if(!name) return;
+  const p={id:uid(),name,color:COLORS[DB.players.length%COLORS.length]};
+  DB.players.push(p); sheet.sel.push(p.id); sheet.np=''; save(); render();
 }
 
 /* ---------- interactions ---------- */
@@ -275,59 +425,78 @@ document.addEventListener('click',e=>{
   const el=e.target.closest('[data-a]');
   if(!el||el.disabled) return;
   const a=el.dataset.a, v=el.dataset.v;
-  const cur=round&&round.d[round.i];
+  const R=sheet;
   switch(a){
-    case 'home': view='home'; render(); break;
-    case 'open': draft={game:v,names:['',''],target:GAMES[v].target}; view='setup'; render(); break;
-    case 'resume': view='game'; render(); break;
-    case 'add': draft.names.push(''); render(); break;
-    case 'del': draft.names.splice(+v,1); render(); break;
-    case 'start': {
-      const G=GAMES[draft.game];
-      S={game:draft.game,
-         target:G.target?Math.max(1,draft.target||G.target):null,
-         players:draft.names.map((n,i)=>({name:n.trim()||`Joueur ${i+1}`,color:COLORS[i]})),
-         rounds:[]};
-      view='game'; save(); render(); break;
+    case 'tab': tab=v; sheet=null; render(); break;
+    case 'filter': filter=v; render(); break;
+    case 'resgame': resGame=v; render(); break;
+    case 'newgame': sheet={type:'setup',game:v,target:GAMES[v].target,sel:[],np:''}; render(); break;
+    case 'pick': { const id=+v, k=R.sel.indexOf(id); if(k>=0) R.sel.splice(k,1); else R.sel.push(id); render(); break; }
+    case 'quickadd': quickAdd(); break;
+    case 'launch': {
+      if(active() && !confirm('Terminer la partie en cours pour en lancer une nouvelle ?')) break;
+      if(active()) endSession(active());
+      const G=GAMES[R.game];
+      const s={id:uid(),game:R.game,target:G.target?Math.max(1,R.target||G.target):null,
+        players:[...R.sel],rounds:[],finished:false,date:new Date().toLocaleDateString('fr-FR')};
+      DB.sessions.push(s); DB.activeId=s.id; sheet=null; tab='game'; save(); render(); break;
     }
-    case 'newround':
-      round={i:0,d:S.players.map(()=>({nums:[],mods:[],x2:false,cards:[],input:'',err:'',pts:''}))};
-      view='round'; render(); break;
-    case 'cancel': round=null; view='game'; render(); break;
-    case 'undo': S.rounds.pop(); save(); render(); break;
-    case 'end':
-      if(confirm('Terminer et effacer cette partie ?')){S=null;save();round=null;view='home';}
+    case 'newround': {
+      const s=active();
+      sheet={type:'round',sid:s.id,i:0,d:s.players.map(()=>({nums:[],mods:[],x2:false,cards:[],input:'',err:'',pts:''}))};
       render(); break;
-    case 'sel': round.i=+v; render(); break;
-    case 'num': cur.nums.push(+v); render(); break;
-    case 'unum': cur.nums.pop(); render(); break;
-    case 'rmnum': { const k=cur.nums.lastIndexOf(+v); if(k>=0) cur.nums.splice(k,1); render(); break; }
-    case 'mod': { const m=+v; cur.mods=cur.mods.includes(m)?cur.mods.filter(x=>x!==m):[...cur.mods,m]; render(); break; }
-    case 'x2': cur.x2=!cur.x2; render(); break;
-    case 'prev': round.i--; render(); break;
-    case 'next': round.i++; render(); break;
+    }
+    case 'validate': {
+      const s=DB.sessions.find(x=>x.id===R.sid);
+      s.rounds.push(s.players.map((_,i)=>scoreOf(s,R.d[i])));
+      finishIfDone(s); sheet=null; tab='game'; save(); render(); break;
+    }
+    case 'undo': active().rounds.pop(); save(); render(); break;
+    case 'finish':
+      if(confirm('Terminer cette partie ?')){endSession(active()); save(); tab='results'; render();}
+      break;
+    case 'sel': R.i=+v; render(); break;
+    case 'num': R.d[R.i].nums.push(+v); render(); break;
+    case 'rmnum': { const cur=R.d[R.i], k=cur.nums.lastIndexOf(+v); if(k>=0) cur.nums.splice(k,1); render(); break; }
+    case 'unum': R.d[R.i].nums.pop(); render(); break;
+    case 'mod': { const cur=R.d[R.i], m=+v; cur.mods=cur.mods.includes(m)?cur.mods.filter(x=>x!==m):[...cur.mods,m]; render(); break; }
+    case 'x2': R.d[R.i].x2=!R.d[R.i].x2; render(); break;
+    case 'prev': R.i--; render(); break;
+    case 'next': R.i++; render(); break;
     case 'addcard': addCard(+v); render(); break;
-    case 'rmcard': { const [i,c]=v.split(':').map(Number); const d=round.d[i]; d.cards=d.cards.filter(x=>x!==c); d.err=''; render(); break; }
-    case 'validate':
-      S.rounds.push(S.players.map((_,i)=>score(round.d[i])));
-      round=null; view='game'; save(); render(); break;
+    case 'rmcard': { const [i,c]=v.split(':').map(Number); R.d[i].cards=R.d[i].cards.filter(x=>x!==c); R.d[i].err=''; render(); break; }
+    case 'newplayer': sheet={type:'player',id:null,name:''}; render(); break;
+    case 'editplayer': { const id=+v; sheet={type:'player',id,name:pOf(id).name}; render(); break; }
+    case 'saveplayer': {
+      const name=(R.name||'').trim(); if(!name) break;
+      if(R.id){ pOf(R.id).name=name; }
+      else { DB.players.push({id:uid(),name,color:COLORS[DB.players.length%COLORS.length]}); }
+      sheet=null; save(); render(); break;
+    }
+    case 'delplayer': {
+      if(DB.sessions.some(s=>s.players.includes(R.id))) break;
+      DB.players=DB.players.filter(p=>p.id!==R.id); sheet=null; save(); render(); break;
+    }
+    case 'detail': sheet={type:'detail',id:+v}; render(); break;
+    case 'close': sheet=null; render(); break;
   }
 });
 
 document.addEventListener('input',e=>{
   const t=e.target;
-  if(t.dataset.name!==undefined) draft.names[+t.dataset.name]=t.value;
-  else if(t.id==='target') draft.target=parseInt(t.value)||draft.target;
-  else if(t.dataset.pts!==undefined) round.d[+t.dataset.pts].pts=t.value;
-  else if(t.dataset.card!==undefined) round.d[+t.dataset.card].input=t.value;
+  if(!sheet) return;
+  if(t.dataset.np!==undefined) sheet.np=t.value;
+  else if(t.id==='tgt') sheet.target=parseInt(t.value)||sheet.target;
+  else if(t.dataset.pname!==undefined) sheet.name=t.value;
+  else if(t.dataset.card!==undefined) sheet.d[+t.dataset.card].input=t.value;
+  else if(t.dataset.pts!==undefined) sheet.d[+t.dataset.pts].pts=t.value;
 });
 
 document.addEventListener('keydown',e=>{
-  if(e.key==='Enter' && e.target.dataset && e.target.dataset.card!==undefined){
-    e.preventDefault();
-    addCard(+e.target.dataset.card);
-    render();
-  }
+  if(e.key!=='Enter') return;
+  const t=e.target;
+  if(t.dataset && t.dataset.card!==undefined){e.preventDefault(); addCard(+t.dataset.card); render();}
+  else if(t.dataset && t.dataset.np!==undefined){e.preventDefault(); quickAdd();}
 });
 
 render();

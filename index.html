@@ -111,6 +111,7 @@ tr.lnk{cursor:pointer}
 .key:active{filter:brightness(1.4)}
 .key:disabled{opacity:.35}
 .nav2 .btn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tag{display:inline-block;font-size:11px;font-weight:800;background:var(--t1);color:var(--bg);border-radius:6px;padding:2px 6px;margin-left:8px;vertical-align:middle}
 .kx{position:absolute;top:-7px;right:-7px;width:24px;height:24px;border-radius:50%;background:#ff3b30;color:#fff;border:2px solid var(--s1);font-size:15px;font-weight:900;line-height:20px;padding:0;text-align:center}
 .result{border-radius:12px;padding:10px;background:var(--s2);text-align:center;font-size:16px;font-weight:600;margin:10px 0;min-height:40px;display:flex;align-items:center;justify-content:center}
 .bad{color:#ff6b6b}
@@ -134,7 +135,8 @@ const COLORS=['#ff4d6d','#ffb703','#06d6a0','#4cc9f0','#b388ff','#ff7b00','#f15b
 const GAMES={
   flip7:{name:'Flip 7',desc:'Cartes numériques, doublons et bonus',rule:'Premier à 200 · le plus haut gagne',target:200,low:false,color:'#ff4d6d',letter:'7'},
   six:{name:'6 qui prend !',desc:'Têtes de bœuf, carte par carte',rule:'Premier à 66 · le plus bas gagne',target:66,low:true,color:'#ffb703',letter:'6'},
-  libre:{name:'Points libres',desc:'Saisie manuelle du score',rule:'Pas de fin automatique',target:null,low:false,color:'#06d6a0',letter:'∞'}
+  libre:{name:'Points libres',desc:'Saisie manuelle du score',rule:'Pas de fin automatique',target:null,low:false,color:'#06d6a0',letter:'∞'},
+  ffl:{name:'Jeu FFL',desc:'Compteur +/- par joueur, classement en direct',rule:'Objectif : finir 2e',target:null,low:false,adjust:true,color:'#c084fc',letter:'F'}
 };
 const KEY='points-app-v3';
 const $=s=>document.querySelector(s);
@@ -157,6 +159,8 @@ const seats=s=>s.players.map((_,i)=>i);
 function totals(s){return s.players.map((_,i)=>s.rounds.reduce((a,r)=>a+(r[i]||0),0));}
 function outcome(s){
   const g=GAMES[s.game], t=totals(s);
+  // Jeu FFL : le but est de finir 2e (deuxième score distinct, ex æquo compris)
+  if(s.game==='ffl'){const u=[...new Set(t)].sort((a,b)=>b-a); const sec=u.length>1?u[1]:u[0]; return {t,best:sec,win:seats(s).filter(i=>t[i]===sec),reached:false};}
   const best=g.low?Math.min(...t):Math.max(...t);
   return {t,best,win:seats(s).filter(i=>t[i]===best),reached:g.target!=null&&t.some(v=>v>=g.target)};
 }
@@ -254,7 +258,9 @@ function gameTab(){
   const order=seats(s).sort((a,b)=>G.low?t[a]-t[b]:t[b]-t[a]);
   const maxT=Math.max(1,...t.map(Math.abs));
   const unique=o.reached&&o.win.length===1;
-  const banner=o.reached&&!unique?`<div class="banner">Égalité en tête : un tour de plus</div>`:'';
+  const banner=G.adjust
+    ? `<div class="banner">Objectif : finir 2e · ${o.win.map(i=>esc(pOf(s.players[i]).name)).join(' et ')||'–'} pour l'instant</div>`
+    : (o.reached&&!unique?`<div class="banner">Égalité en tête : un tour de plus</div>`:'');
   return `
   <div class="gh"><span class="av" style="width:44px;height:44px;font-size:20px;background:${G.color}">${G.letter}</span>
     <div><div class="vt">${G.name}</div><div class="vs">${G.rule} · tour ${s.rounds.length+1}</div></div></div>
@@ -265,10 +271,10 @@ function gameTab(){
     return `<div class="prow" style="cursor:default">
       <span class="rk">${k+1}</span>
       <span class="av" style="background:${p.color}">${ini(p.name)}</span>
-      <div class="grow"><div class="pn">${esc(p.name)}</div><div class="meter"><i style="width:${pct}%;background:${p.color}"></i></div></div>
-      <div class="ps" style="color:${p.color}">${t[i]}</div>
+      <div class="grow"><div class="pn">${esc(p.name)}${G.adjust&&o.win.includes(i)?'<span class="tag">2e · OBJECTIF</span>':''}</div><div class="meter"><i style="width:${pct}%;background:${p.color}"></i></div></div>
+      <div class="ps" style="color:${p.color}">${t[i]}</div>${G.adjust?`<div class="row" style="gap:6px"><button class="btn alt sm" data-a="adj" data-v="${i}:-1">−</button><button class="btn alt sm" data-a="adj" data-v="${i}:1">+</button></div>`:''}
     </div>`;}).join('')}
-  <button class="btn" style="background:${G.color}" data-a="newround">+ Nouveau tour</button>
+  ${G.adjust?'':`<button class="btn" style="background:${G.color}" data-a="newround">+ Nouveau tour</button>`}
   <div class="row">
     <button class="btn alt" data-a="undo" ${s.rounds.length?'':'disabled'}>Annuler le tour</button>
     <button class="btn alt" data-a="finish">Terminer</button>
@@ -377,7 +383,7 @@ function rankingBody(s){
     return `<div class="prow" style="cursor:default">
       <span class="rk" style="width:28px;font-size:18px">${pos<=3?medal[pos-1]:pos}</span>
       <span class="av" style="background:${p.color}">${ini(p.name)}</span>
-      <div class="grow"><div class="pn">${esc(p.name)}</div><div class="vs">${o.win.includes(i)?'Vainqueur':'Position '+pos}</div></div>
+      <div class="grow"><div class="pn">${esc(p.name)}</div><div class="vs">${o.win.includes(i)?(G.adjust?'Objectif atteint (2e)':'Vainqueur'):'Position '+pos}</div></div>
       <div class="ps" style="color:${p.color}">${o.t[i]}</div>
     </div>`;
   }).join('');
@@ -556,6 +562,12 @@ document.addEventListener('click',e=>{
       DB.players=DB.players.filter(p=>p.id!==R.id); sheet=null; save(); render(); break;
     }
     case 'detail': sheet={type:'detail',id:+v}; render(); break;
+    case 'adj': {
+      // Jeu FFL : chaque +/- ajoute une ligne de score pour le joueur concerné
+      const s=active(), [i,d]=v.split(':').map(Number);
+      s.rounds.push(s.players.map((_,k)=>k===i?d:0));
+      save(); render(); break;
+    }
     case 'wipe':
       if(confirm('Effacer toutes les parties et tous les joueurs ? Action irréversible.')){
         DB={players:[],sessions:[],activeId:null,seq:1}; sheet=null; save(); tab='results'; render();

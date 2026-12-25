@@ -62,11 +62,11 @@ input:focus{border-color:#ffffff40}
 .row{display:flex;align-items:center;gap:10px}
 .row .btn{margin-top:0;flex:1}
 .acts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:4px}
-.acts .btn{margin-top:0;font-size:14px;padding:12px 4px;line-height:1.2}
+.acts .btn{margin-top:0;font-size:13px;padding:9px 4px;line-height:1.2}
 .grow{flex:1;min-width:0}
 .sp{flex:1}
 
-.sec{font-size:15px;font-weight:700;margin:22px 0 10px}
+.sec{font-size:15px;font-weight:700;margin:14px 0 6px}
 .sechead{display:flex;align-items:center;justify-content:space-between;margin:6px 0 12px}
 .eyebrow{font-size:13px;color:var(--t2)}
 .banner{background:var(--s2);border-radius:12px;padding:14px;font-weight:700;margin:6px 0 12px;text-align:center}
@@ -99,17 +99,20 @@ tr.lnk{cursor:pointer}
 
 /* saisie des cartes (Flip 7) */
 .stick{position:sticky;top:58px;z-index:3;background:var(--s1);margin:-14px -16px 0;padding:14px 16px 8px}
-.who{font-size:16px;font-weight:800;margin-bottom:8px}
+.who{font-size:16px;font-weight:800;margin-bottom:4px}
 .tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
 .tab{flex:none;border-radius:18px;padding:9px 14px;background:var(--s2);font-weight:600;font-size:14px;white-space:nowrap;border:1px solid transparent}
-.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:10px}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.k7{grid-template-columns:repeat(7,1fr)}
+.k6{grid-template-columns:repeat(6,1fr)}
+.k7 .key,.k6 .key{padding:9px 0;font-size:16px}
 .kw{position:relative}
 .key{width:100%;background:var(--s2);border-radius:12px;padding:15px 0;font-size:18px;font-weight:800}
 .key:active{filter:brightness(1.4)}
 .key:disabled{opacity:.35}
 .nav2 .btn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .kx{position:absolute;top:-7px;right:-7px;width:24px;height:24px;border-radius:50%;background:#ff3b30;color:#fff;border:2px solid var(--s1);font-size:15px;font-weight:900;line-height:20px;padding:0;text-align:center}
-.result{border-radius:12px;padding:14px;background:var(--s2);text-align:center;font-size:16px;font-weight:600;margin:14px 0;min-height:56px;display:flex;align-items:center;justify-content:center}
+.result{border-radius:12px;padding:10px;background:var(--s2);text-align:center;font-size:16px;font-weight:600;margin:10px 0;min-height:40px;display:flex;align-items:center;justify-content:center}
 .bad{color:#ff6b6b}
 
 /* carte joueur dans la saisie */
@@ -405,7 +408,7 @@ function flipBody(s){
     return `<button class="tab" data-a="sel" data-v="${k}" style="${on?`background:${p.color};color:#0f0f0f`:''}">${esc(p.name)} · ${flipScore(R.d[k]).score}${R.d[k].stopped?' · STOP':''}${R.d[k].owed?' · '+R.d[k].owed+' à piocher':''}${R.d[k].sc?' · SC':''}</button>`;}).join('')}</div>
   </div></div>
   <div class="sec" style="margin-top:14px">Cartes numériques · ${cur.nums.length}</div>
-  <div class="keys">${[...Array(13).keys()].map(n=>{
+  <div class="keys k7">${[...Array(13).keys()].map(n=>{
     const c=cur.nums.filter(x=>x===n).length;
     const st=c===0?'':c===1?`background:${col};color:#0f0f0f`:'background:#ff3b30;color:#fff';
     return `<div class="kw"><button class="key" style="${st}" data-a="num" data-v="${n}" ${cur.stopped?'disabled':''}>${n}</button>${c?`<button class="kx" data-a="rmnum" data-v="${n}">×</button>`:''}</div>`;
@@ -413,7 +416,7 @@ function flipBody(s){
   <div class="eyebrow" style="margin-top:8px">Appui sur un numéro déjà sélectionné : doublon</div>
   <div class="row" style="margin-top:10px"><button class="btn alt" data-a="unum" ${cur.nums.length?'':'disabled'}>⌫ Dernière carte</button></div>
   <div class="sec">Bonus</div>
-  <div class="keys" style="grid-template-columns:repeat(3,1fr)">
+  <div class="keys k6">
     ${[2,4,6,8,10].map(m=>{const on=cur.mods.includes(m);return `<button class="key" data-a="mod" data-v="${m}" ${cur.stopped?'disabled':''} style="${on?`background:${col};color:#0f0f0f`:''}">+${m}</button>`;}).join('')}
     <button class="key" data-a="x2" ${cur.stopped?'disabled':''} style="${cur.x2?'background:#fff;color:#0f0f0f':''}">×2</button>
   </div>

@@ -384,9 +384,10 @@ function resultHTML(d,r){
 
 // Choix du joueur visé par une carte action (joueurs encore en jeu, celui qui tire compris)
 function pickHTML(s,R){
-  return `<div class="eyebrow" style="margin-bottom:8px">${R.pick.type==='stop'?'Stop : pour quel joueur ?':'Trois à la suite : pour quel joueur ?'}</div>
+  const lbl={stop:'Stop : pour quel joueur ?',flip3:'Trois à la suite : pour quel joueur ?',sc:'Seconde chance : pour quel joueur ?'}[R.pick.type];
+  return `<div class="eyebrow" style="margin-bottom:8px">${lbl}</div>
   <div class="row" style="flex-wrap:wrap">${s.players.map((id,j)=>{
-    const d=R.d[j]; if(d.stopped||flipScore(d).bust) return '';
+    const d=R.d[j]; if(d.stopped||flipScore(d).bust||(R.pick.type==='sc'&&d.sc)) return '';
     const p=pOf(id);
     return `<button class="btn sm alt" data-a="apply" data-v="${j}" style="color:${p.color}">${esc(p.name)}</button>`;
   }).join('')}</div>
@@ -397,7 +398,7 @@ function flipBody(s){
   const R=sheet, i=R.i, cur=R.d[i], r=flipScore(cur), col=pOf(s.players[i]).color;
   return `
   <div class="stick"><div class="who" style="color:${col}">${esc(pOf(s.players[i]).name)} · ${r.score} pts</div><div class="tabs">${s.players.map((id,k)=>{const p=pOf(id), on=k===i;
-    return `<button class="tab" data-a="sel" data-v="${k}" style="${on?`background:${p.color};color:#0f0f0f`:''}">${esc(p.name)} · ${flipScore(R.d[k]).score}${R.d[k].stopped?' · STOP':''}${R.d[k].owed?' · '+R.d[k].owed+' à piocher':''}</button>`;}).join('')}</div>
+    return `<button class="tab" data-a="sel" data-v="${k}" style="${on?`background:${p.color};color:#0f0f0f`:''}">${esc(p.name)} · ${flipScore(R.d[k]).score}${R.d[k].stopped?' · STOP':''}${R.d[k].owed?' · '+R.d[k].owed+' à piocher':''}${R.d[k].sc?' · SC':''}</button>`;}).join('')}</div>
   </div></div>
   <div class="sec" style="margin-top:14px">Cartes numériques · ${cur.nums.length}</div>
   <div class="keys">${[...Array(13).keys()].map(n=>{
@@ -415,7 +416,8 @@ function flipBody(s){
   ${cur.stopped?'<div class="banner">Stoppé : plus de carte pour ce tour</div>':''}
   ${cur.owed?`<div class="banner">Trois à la suite : encore ${cur.owed} carte${cur.owed>1?'s':''} à piocher</div>`:''}
   <div class="sec">Cartes action</div>
-  ${R.pick ? pickHTML(s,R) : `<div class="row"><button class="btn alt" data-a="pickstop">Stop</button><button class="btn alt" data-a="pickflip">Trois à la suite</button></div>`}
+  ${R.pick ? pickHTML(s,R) : `<div class="row"><button class="btn alt" data-a="pickstop">Stop</button><button class="btn alt" data-a="pickflip">Trois à la suite</button><button class="btn alt" data-a="picksc">Seconde chance</button></div>`}
+  ${cur.sc&&r.bust?`<div class="banner">Doublon ${r.dup.join(', ')} : utiliser la Seconde chance ?<br><button class="btn sm" style="margin-top:8px" data-a="usesc">Utiliser la Seconde chance</button></div>`:''}
   <div class="result">${resultHTML(cur,r)}</div>
   <div class="row" style="margin-bottom:6px">
     <button class="btn alt" data-a="prev" ${i===0?'disabled':''}>←</button>
@@ -507,10 +509,21 @@ document.addEventListener('click',e=>{
     case 'num': { const cur=R.d[R.i]; cur.nums.push(+v); if(cur.owed>0) cur.owed--; render(); break; }
     case 'pickstop': R.pick={type:'stop'}; render(); break;
     case 'pickflip': R.pick={type:'flip3'}; render(); break;
+    case 'picksc': R.pick={type:'sc'}; render(); break;
+    case 'usesc': {
+      const cur=R.d[R.i], f=flipScore(cur);
+      if(cur.sc && f.dup.length){
+        const k=cur.nums.lastIndexOf(f.dup[0]); if(k>=0) cur.nums.splice(k,1);
+        cur.sc=false;
+      }
+      render(); break;
+    }
     case 'cancelpick': R.pick=null; render(); break;
     case 'apply': {
       const d=R.d[+v];
-      if(R.pick.type==='stop') d.stopped=true; else d.owed=(d.owed||0)+3;
+      if(R.pick.type==='stop') d.stopped=true;
+      else if(R.pick.type==='flip3') d.owed=(d.owed||0)+3;
+      else d.sc=true;
       R.pick=null; render(); break;
     }
     case 'rmnum': { const cur=R.d[R.i], k=cur.nums.lastIndexOf(+v); if(k>=0) cur.nums.splice(k,1); render(); break; }

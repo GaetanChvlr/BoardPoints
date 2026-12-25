@@ -153,6 +153,8 @@ const uid=()=>DB.seq++;
 const pOf=id=>DB.players.find(p=>p.id===id)||{name:'?',color:'#777'};
 const active=()=>DB.sessions.find(s=>s.id===DB.activeId)||null;
 const seats=s=>s.players.map((_,i)=>i);
+// joueurs (index) triés selon le classement actuel de la partie
+function rankSeats(s){const t=totals(s), G=GAMES[s.game]; return seats(s).sort((a,b)=>G.low?t[a]-t[b]:t[b]-t[a]);}
 
 /* ---------- calculs ---------- */
 
@@ -410,7 +412,7 @@ function pickHTML(s,R){
 function flipBody(s){
   const R=sheet, i=R.i, cur=R.d[i], r=flipScore(cur), col=pOf(s.players[i]).color;
   return `
-  <div class="stick"><div class="who" style="color:${col}">${esc(pOf(s.players[i]).name)} · ${r.score} pts</div><div class="tabs">${s.players.map((id,k)=>{const p=pOf(id), on=k===i;
+  <div class="stick"><div class="who" style="color:${col}">${esc(pOf(s.players[i]).name)} · ${r.score} pts</div><div class="tabs">${rankSeats(s).map(k=>{const id=s.players[k], p=pOf(id), on=k===i;
     return `<button class="tab" data-a="sel" data-v="${k}" style="${on?`background:${p.color};color:#0f0f0f`:''}">${esc(p.name)} · ${flipScore(R.d[k]).score}${R.d[k].stopped?' · STOP':''}${R.d[k].owed?' · '+R.d[k].owed+' à piocher':''}${R.d[k].sc?' · SC':''}</button>`;}).join('')}</div>
   </div></div>
   <div class="sec" style="margin-top:14px">Cartes numériques · ${cur.nums.length}</div>
@@ -461,7 +463,7 @@ function sixBody(s){
 
 function libreBody(s){
   const R=sheet;
-  return s.players.map((id,i)=>{const p=pOf(id);return `
+  return rankSeats(s).map(i=>{const id=s.players[i], p=pOf(id);return `
     <div class="pcard row" style="border-left-color:${p.color}">
       <span class="pn grow" style="color:${p.color}">${esc(p.name)}</span>
       <input type="number" inputmode="numeric" data-pts="${i}" placeholder="${s.game==='six'?'têtes':'points'}" value="${esc(R.d[i].pts)}" style="width:120px;text-align:right;font-size:20px;font-weight:800">

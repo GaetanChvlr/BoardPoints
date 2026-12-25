@@ -61,6 +61,8 @@ input:focus{border-color:#ffffff40}
 .btn:disabled{opacity:.35}
 .row{display:flex;align-items:center;gap:10px}
 .row .btn{margin-top:0;flex:1}
+.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:4px}
+.acts .btn{margin-top:0;font-size:14px;padding:12px 4px;line-height:1.2}
 .grow{flex:1;min-width:0}
 .sp{flex:1}
 
@@ -416,7 +418,7 @@ function flipBody(s){
   ${cur.stopped?'<div class="banner">Stoppé : plus de carte pour ce tour</div>':''}
   ${cur.owed?`<div class="banner">Trois à la suite : encore ${cur.owed} carte${cur.owed>1?'s':''} à piocher</div>`:''}
   <div class="sec">Cartes action</div>
-  ${R.pick ? pickHTML(s,R) : `<div class="row"><button class="btn alt" data-a="pickstop">Stop</button><button class="btn alt" data-a="pickflip">Trois à la suite</button><button class="btn alt" data-a="picksc">Seconde chance</button></div>`}
+  ${R.pick ? pickHTML(s,R) : `<div class="acts"><button class="btn alt" data-a="pickstop">Stop</button><button class="btn alt" data-a="pickflip">Trois à la suite</button><button class="btn alt" data-a="picksc">Seconde chance</button></div>`}
   ${cur.sc&&r.bust?`<div class="banner">Doublon ${r.dup.join(', ')} : utiliser la Seconde chance ?<br><button class="btn sm" style="margin-top:8px" data-a="usesc">Utiliser la Seconde chance</button></div>`:''}
   <div class="result">${resultHTML(cur,r)}</div>
   <div class="row" style="margin-bottom:6px">

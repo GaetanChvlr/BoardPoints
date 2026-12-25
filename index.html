@@ -106,6 +106,7 @@ tr.lnk{cursor:pointer}
 .kw{position:relative}
 .key{width:100%;background:var(--s2);border-radius:12px;padding:15px 0;font-size:18px;font-weight:800}
 .key:active{filter:brightness(1.4)}
+.key:disabled{opacity:.35}
 .kx{position:absolute;top:-7px;right:-7px;width:24px;height:24px;border-radius:50%;background:#ff3b30;color:#fff;border:2px solid var(--s1);font-size:15px;font-weight:900;line-height:20px;padding:0;text-align:center}
 .result{border-radius:12px;padding:14px;background:var(--s2);text-align:center;font-size:16px;font-weight:600;margin:14px 0;min-height:56px;display:flex;align-items:center;justify-content:center}
 .bad{color:#ff6b6b}
@@ -196,13 +197,13 @@ function statsFor(game){
 let sheetShown=false;
 function render(){
   // on garde la position de défilement de la feuille et on ne rejoue l'animation qu'à l'ouverture
-  const pbOld=$('.pb'), st=pbOld?pbOld.scrollTop:0;
+  const pbOld=$('.panel'), st=pbOld?pbOld.scrollTop:0;
   const fresh=!!sheet && !sheetShown;
   $('#main').innerHTML = tab==='home'?homeTab() : tab==='game'?gameTab() : tab==='players'?playersTab() : resultsTab();
   $('#nav').innerHTML = navHTML();
   $('#sheet').innerHTML = sheet ? sheetHTML(fresh) : '';
   sheetShown=!!sheet;
-  const pb=$('.pb'); if(pb && !fresh) pb.scrollTop=st;
+  const pb=$('.panel'); if(pb && !fresh) pb.scrollTop=st;
 }
 
 function navHTML(){
@@ -412,8 +413,8 @@ function flipBody(s){
   <div class="row" style="margin-top:10px"><button class="btn alt" data-a="unum" ${cur.nums.length?'':'disabled'}>⌫ Dernière carte</button></div>
   <div class="sec">Bonus</div>
   <div class="keys" style="grid-template-columns:repeat(3,1fr)">
-    ${[2,4,6,8,10].map(m=>{const on=cur.mods.includes(m);return `<button class="key" data-a="mod" data-v="${m}" style="${on?`background:${col};color:#0f0f0f`:''}">+${m}</button>`;}).join('')}
-    <button class="key" data-a="x2" style="${cur.x2?'background:#fff;color:#0f0f0f':''}">×2</button>
+    ${[2,4,6,8,10].map(m=>{const on=cur.mods.includes(m);return `<button class="key" data-a="mod" data-v="${m}" ${cur.stopped?'disabled':''} style="${on?`background:${col};color:#0f0f0f`:''}">+${m}</button>`;}).join('')}
+    <button class="key" data-a="x2" ${cur.stopped?'disabled':''} style="${cur.x2?'background:#fff;color:#0f0f0f':''}">×2</button>
   </div>
   ${cur.stopped?'<div class="banner">Stoppé : plus de carte pour ce tour</div>':''}
   ${cur.owed?`<div class="banner">Trois à la suite : encore ${cur.owed} carte${cur.owed>1?'s':''} à piocher</div>`:''}

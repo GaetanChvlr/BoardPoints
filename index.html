@@ -107,6 +107,7 @@ tr.lnk{cursor:pointer}
 .key{width:100%;background:var(--s2);border-radius:12px;padding:15px 0;font-size:18px;font-weight:800}
 .key:active{filter:brightness(1.4)}
 .key:disabled{opacity:.35}
+.nav2 .btn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .kx{position:absolute;top:-7px;right:-7px;width:24px;height:24px;border-radius:50%;background:#ff3b30;color:#fff;border:2px solid var(--s1);font-size:15px;font-weight:900;line-height:20px;padding:0;text-align:center}
 .result{border-radius:12px;padding:14px;background:var(--s2);text-align:center;font-size:16px;font-weight:600;margin:14px 0;min-height:56px;display:flex;align-items:center;justify-content:center}
 .bad{color:#ff6b6b}
@@ -336,7 +337,7 @@ function sheetHTML(fresh){
     const s=DB.sessions.find(x=>x.id===S.sid), G=GAMES[s.game];
     title=`Tour ${s.rounds.length+1}`;
     body=(s.game==='flip7'?flipBody(s):libreBody(s))
-      +`<button class="btn" style="background:${G.color}" data-a="validate">Valider le tour</button>`;
+      +(s.game==='flip7'?'':`<button class="btn" style="background:${G.color}" data-a="validate">Valider le tour</button>`);
   }
   else if(S.type==='player'){
     title=S.id?'Modifier le joueur':'Nouveau joueur';
@@ -422,9 +423,11 @@ function flipBody(s){
   ${R.pick ? pickHTML(s,R) : `<div class="acts"><button class="btn alt" data-a="pickstop">Stop</button><button class="btn alt" data-a="pickflip">Trois à la suite</button><button class="btn alt" data-a="picksc">Seconde chance</button></div>`}
   ${cur.sc&&r.bust?`<div class="banner">Doublon ${r.dup.join(', ')} : utiliser la Seconde chance ?<br><button class="btn sm" style="margin-top:8px" data-a="usesc">Utiliser la Seconde chance</button></div>`:''}
   <div class="result">${resultHTML(cur,r)}</div>
-  <div class="row" style="margin-bottom:6px">
-    <button class="btn alt" data-a="prev" ${i===0?'disabled':''}>←</button>
-    <button class="btn alt" data-a="next" ${i===s.players.length-1?'disabled':''}>→</button>
+  <div class="row nav2" style="margin-bottom:6px">
+    <button class="btn alt" data-a="prev" ${i===0?'disabled':''}>${i>0?'← '+esc(pOf(s.players[i-1]).name):'←'}</button>
+    ${i<s.players.length-1
+      ? `<button class="btn alt" data-a="next">${esc(pOf(s.players[i+1]).name)} →</button>`
+      : `<button class="btn" style="background:${GAMES[s.game].color}" data-a="validate">Valider le tour</button>`}
   </div>`;
 }
 

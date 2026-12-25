@@ -382,17 +382,28 @@ function resultHTML(d,r){
   return `<span style="font-size:28px;font-weight:900">${r.score}</span>&nbsp;pts${r.seven?' · FLIP 7 ! +15':''}`;
 }
 
+// Choix du joueur visé par une carte action (joueurs encore en jeu, celui qui tire compris)
+function pickHTML(s,R){
+  return `<div class="eyebrow" style="margin-bottom:8px">${R.pick.type==='stop'?'Stop : pour quel joueur ?':'Trois à la suite : pour quel joueur ?'}</div>
+  <div class="row" style="flex-wrap:wrap">${s.players.map((id,j)=>{
+    const d=R.d[j]; if(d.stopped||flipScore(d).bust) return '';
+    const p=pOf(id);
+    return `<button class="btn sm alt" data-a="apply" data-v="${j}" style="color:${p.color}">${esc(p.name)}</button>`;
+  }).join('')}</div>
+  <button class="btn alt" data-a="cancelpick">Annuler</button>`;
+}
+
 function flipBody(s){
   const R=sheet, i=R.i, cur=R.d[i], r=flipScore(cur), col=pOf(s.players[i]).color;
   return `
   <div class="stick"><div class="who" style="color:${col}">${esc(pOf(s.players[i]).name)} · ${r.score} pts</div><div class="tabs">${s.players.map((id,k)=>{const p=pOf(id), on=k===i;
-    return `<button class="tab" data-a="sel" data-v="${k}" style="${on?`background:${p.color};color:#0f0f0f`:''}">${esc(p.name)} · ${flipScore(R.d[k]).score}</button>`;}).join('')}</div>
+    return `<button class="tab" data-a="sel" data-v="${k}" style="${on?`background:${p.color};color:#0f0f0f`:''}">${esc(p.name)} · ${flipScore(R.d[k]).score}${R.d[k].stopped?' · STOP':''}${R.d[k].owed?' · '+R.d[k].owed+' à piocher':''}</button>`;}).join('')}</div>
   </div></div>
   <div class="sec" style="margin-top:14px">Cartes numériques · ${cur.nums.length}</div>
   <div class="keys">${[...Array(13).keys()].map(n=>{
     const c=cur.nums.filter(x=>x===n).length;
     const st=c===0?'':c===1?`background:${col};color:#0f0f0f`:'background:#ff3b30;color:#fff';
-    return `<div class="kw"><button class="key" style="${st}" data-a="num" data-v="${n}">${n}</button>${c?`<button class="kx" data-a="rmnum" data-v="${n}">×</button>`:''}</div>`;
+    return `<div class="kw"><button class="key" style="${st}" data-a="num" data-v="${n}" ${cur.stopped?'disabled':''}>${n}</button>${c?`<button class="kx" data-a="rmnum" data-v="${n}">×</button>`:''}</div>`;
   }).join('')}</div>
   <div class="eyebrow" style="margin-top:8px">Appui sur un numéro déjà sélectionné : doublon</div>
   <div class="row" style="margin-top:10px"><button class="btn alt" data-a="unum" ${cur.nums.length?'':'disabled'}>⌫ Dernière carte</button></div>
@@ -401,6 +412,10 @@ function flipBody(s){
     ${[2,4,6,8,10].map(m=>{const on=cur.mods.includes(m);return `<button class="key" data-a="mod" data-v="${m}" style="${on?`background:${col};color:#0f0f0f`:''}">+${m}</button>`;}).join('')}
     <button class="key" data-a="x2" style="${cur.x2?'background:#fff;color:#0f0f0f':''}">×2</button>
   </div>
+  ${cur.stopped?'<div class="banner">Stoppé : plus de carte pour ce tour</div>':''}
+  ${cur.owed?`<div class="banner">Trois à la suite : encore ${cur.owed} carte${cur.owed>1?'s':''} à piocher</div>`:''}
+  <div class="sec">Cartes action</div>
+  ${R.pick ? pickHTML(s,R) : `<div class="row"><button class="btn alt" data-a="pickstop">Stop</button><button class="btn alt" data-a="pickflip">Trois à la suite</button></div>`}
   <div class="result">${resultHTML(cur,r)}</div>
   <div class="row" style="margin-bottom:6px">
     <button class="btn alt" data-a="prev" ${i===0?'disabled':''}>←</button>
@@ -488,8 +503,16 @@ document.addEventListener('click',e=>{
     case 'finish':
       if(confirm('Terminer cette partie ?')){const s=active(); endSession(s); save(); sheet={type:'ranking',id:s.id}; tab='game'; render();}
       break;
-    case 'sel': R.i=+v; render(); break;
-    case 'num': R.d[R.i].nums.push(+v); render(); break;
+    case 'sel': R.i=+v; R.pick=null; render(); break;
+    case 'num': { const cur=R.d[R.i]; cur.nums.push(+v); if(cur.owed>0) cur.owed--; render(); break; }
+    case 'pickstop': R.pick={type:'stop'}; render(); break;
+    case 'pickflip': R.pick={type:'flip3'}; render(); break;
+    case 'cancelpick': R.pick=null; render(); break;
+    case 'apply': {
+      const d=R.d[+v];
+      if(R.pick.type==='stop') d.stopped=true; else d.owed=(d.owed||0)+3;
+      R.pick=null; render(); break;
+    }
     case 'rmnum': { const cur=R.d[R.i], k=cur.nums.lastIndexOf(+v); if(k>=0) cur.nums.splice(k,1); render(); break; }
     case 'unum': R.d[R.i].nums.pop(); render(); break;
     case 'mod': { const cur=R.d[R.i], m=+v; cur.mods=cur.mods.includes(m)?cur.mods.filter(x=>x!==m):[...cur.mods,m]; render(); break; }
